@@ -46,11 +46,10 @@ jobs:
 
       - name: Apply UI patch
         run: |
-          cp -r ui-patch/. PipePipeClient/
+          unzip -o ui-patch.zip -d PipePipeClient/
           R=PipePipeClient/app/src/main
-          cp -f MainFragment.java $R/java/org/schabi/newpipe/fragments/MainFragment.java
-          cp -f thumb_round.xml duration_round.xml $R/res/drawable/
           grep -q "GradientDrawable pill" $R/java/org/schabi/newpipe/fragments/MainFragment.java
+          grep -q "false && currentVersionCode" $R/java/org/schabi/newpipe/MainActivity.java
           grep -q 'radius="20dp"' $R/res/drawable/thumb_round.xml
 
       - name: Build debug APK
