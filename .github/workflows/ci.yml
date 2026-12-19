@@ -44,13 +44,23 @@ jobs:
           distribution: "temurin"
           cache: 'gradle'
 
+      - name: Pin PipePipe v5.7.0 sources
+        run: |
+          git -C PipePipeClient fetch --depth 1 origin 6a56da4d9437e78c22cbe0ca8f1850f889ecf6ed
+          git -C PipePipeClient checkout -q FETCH_HEAD
+          git -C PipePipeExtractor fetch --depth 1 origin 58b8f9469401c3c0c3e11ce3510da6ab9f494d7d
+          git -C PipePipeExtractor checkout -q FETCH_HEAD
+
       - name: Apply UI patch
         run: |
           unzip -o ui-patch.zip -d PipePipeClient/
+          cp -r PipePipeClient/__extractor__/. PipePipeExtractor/
+          rm -rf PipePipeClient/__extractor__
           R=PipePipeClient/app/src/main
           grep -q "GradientDrawable pill" $R/java/org/schabi/newpipe/fragments/MainFragment.java
           grep -q "false && currentVersionCode" $R/java/org/schabi/newpipe/MainActivity.java
           grep -q 'radius="20dp"' $R/res/drawable/thumb_round.xml
+          grep -q "class YoutubeHomeExtractor" PipePipeExtractor/extractor/src/main/java/org/schabi/newpipe/extractor/services/youtube/extractors/YoutubeHomeExtractor.java
 
       - name: Build debug APK
         run: |
